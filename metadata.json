@@ -1,0 +1,6 @@
+{
+  "name": "Race Legends",
+  "description": "High-octane 3D arcade racing game featuring the 2026 Ferrari SF-26 F1 car, Mustang GT3, Audi R8C, and Audi 90 Quattro IMSA GTO, garage tuning, real-time Firebase online multiplayer with zero AI bots, and city highway racing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

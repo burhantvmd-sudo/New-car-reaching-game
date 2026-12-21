@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile and durable racing progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the player." },
+        "displayName": { "type": "string", "description": "Short racer display name (1-24 chars)." },
+        "coins": { "type": "integer", "description": "Player coin balance." },
+        "wins": { "type": "integer", "description": "Total race victories." },
+        "races": { "type": "integer", "description": "Total races completed." },
+        "selectedCar": { "type": "string", "description": "Equipped CarModelId key." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "coins", "wins", "races", "selectedCar", "createdAt", "updatedAt"]
+    },
+    "RaceRoom": {
+      "title": "RaceRoom",
+      "description": "Real-time 2-player online race room supporting private 6-digit codes and public online matchmaking.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "description": "Room identifier matching document ID." },
+        "roomType": { "type": "string", "enum": ["private", "public"], "description": "Whether room is private code invite or public quick match." },
+        "status": { "type": "string", "enum": ["waiting", "racing", "finished", "cancelled"], "description": "Lifecycle state of the match." },
+        "hostUid": { "type": "string", "description": "Firebase Auth UID of the room creator." },
+        "hostName": { "type": "string", "description": "Short display name of the host." },
+        "hostCarId": { "type": "string", "description": "CarModelId key chosen by host." },
+        "hostPaintHex": { "type": "integer", "description": "Host car paint ARGB hex as Long." },
+        "hostAccentHex": { "type": "integer", "description": "Host car accent ARGB hex as Long." },
+        "guestUid": { "type": "string", "description": "Firebase Auth UID of the joined opponent." },
+        "guestName": { "type": "string", "description": "Short display name of the joined opponent." },
+        "guestCarId": { "type": "string", "description": "CarModelId key chosen by guest." },
+        "guestPaintHex": { "type": "integer", "description": "Guest car paint ARGB hex as Long." },
+        "guestAccentHex": { "type": "integer", "description": "Guest car accent ARGB hex as Long." },
+        "trackId": { "type": "string", "description": "TrackId enum name chosen by host." },
+        "lapCount": { "type": "integer", "description": "Number of laps (1..3)." },
+        "memberUids": { "type": "array", "description": "List of 1 or 2 participant UIDs." },
+        "winnerUid": { "type": "string", "description": "UID of the winning player once finished." },
+        "startAtEpochMs": { "type": "integer", "description": "Synchronized countdown epoch timestamp in ms." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["roomCode", "roomType", "status", "hostUid", "hostName", "hostCarId", "hostPaintHex", "hostAccentHex", "trackId", "lapCount", "memberUids", "createdAt", "updatedAt"]
+    },
+    "PlayerPose": {
+      "title": "PlayerPose",
+      "description": "High-frequency real-time car pose state written exclusively by the owning racer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owning racer." },
+        "carId": { "type": "string", "description": "Equipped CarModelId key." },
+        "paintHex": { "type": "integer", "description": "Car paint ARGB hex as Long." },
+        "accentHex": { "type": "integer", "description": "Car accent ARGB hex as Long." },
+        "progress": { "type": "number", "description": "Normalized track progress [0..1]." },
+        "lateral": { "type": "number", "description": "Lateral offset in meters from track center." },
+        "speed": { "type": "number", "description": "Speed in m/s." },
+        "steering": { "type": "number", "description": "Normalized steering [-1..1]." },
+        "nitro": { "type": "boolean", "description": "Whether nitro boost is active." },
+        "braking": { "type": "boolean", "description": "Whether brakes are engaged." },
+        "lap": { "type": "integer", "description": "Current lap number (1..5)." },
+        "ready": { "type": "boolean", "description": "Whether racer's 3D scene has loaded on the grid." },
+        "finished": { "type": "boolean", "description": "Whether racer has completed the race." },
+        "finishTimeMs": { "type": "integer", "description": "Elapsed finish time in milliseconds." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "carId", "paintHex", "accentHex", "progress", "lateral", "speed", "steering", "nitro", "braking", "lap", "ready", "finished", "finishTimeMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player progress profile isolated to the owning authenticated user."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/RaceRoom" },
+      "description": "Online 2-player race rooms for private code invites and public quick matchmaking."
+    },
+    "/rooms/{roomCode}/players/{playerUid}": {
+      "schema": { "$ref": "#/entities/PlayerPose" },
+      "description": "Per-player live telemetry pose document updated independently to avoid write conflicts."
+    }
+  }
+}
